@@ -1,6 +1,5 @@
 <% ordered_transactions = transactions.sort_by { |t| t.account&.code.to_s } %>
-<% grouped_transactions_by_name = ordered_transactions.group_by(&:group_name).sort_by { |group_name, _| group_name.present? ? 1 : 0 } %>
-<% last_transaction = grouped_transactions_by_name.last&.last&.last %>
+<% last_transaction = ordered_transactions.last %>
 
 <table class="w-full">
   <colgroup>
@@ -10,45 +9,46 @@
     <col class="w-24">
   </colgroup>
 
-  <% grouped_transactions_by_name
-    .each do |group_name, grouped_transactions| %>
+  <% current_group = nil %>
 
-    <% if group_name.present? %>
-      <tr>
-        <td class="pl-4">
-          <%= group_name %>
-        </td>
+  <% ordered_transactions.each do |transaction| %>
+    <% if transaction.group_name != current_group %>
+      <% current_group = transaction.group_name %>
 
-        <td></td>
-        <td></td>
-        <td></td>
-      </tr>
+      <% if current_group.present? %>
+        <tr>
+          <td class="pl-4">
+            <%= current_group %>
+          </td>
+
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      <% end %>
     <% end %>
 
-    <% grouped_transactions.each do |transaction| %>
-      <tr>
-        <td class="<%= group_name.present? ? 'pl-8' : 'pl-4' %>">
-          <%= transaction.account.name %>
-        </td>
+    <tr>
+      <td class="<%= transaction.group_name.present? ? 'pl-8' : 'pl-4' %>">
+        <%= transaction.account.name %>
+      </td>
 
-        <td class="text-right">
-          <%= transaction.account.code %>
-        </td>
+      <td class="text-right">
+        <%= transaction.account.code %>
+      </td>
 
-        <td
-          class="
-            text-right
-            underline-offset-4
-            <%= 'underline' if transaction == last_transaction %>
-          "
-        >
-          <%= number_to_currency(transaction.amount, unit: "₱") %>
-        </td>
+      <td
+        class="
+          text-right
+          underline-offset-4
+          <%= 'underline' if transaction == last_transaction %>
+        "
+      >
+        <%= number_to_currency(transaction.amount, unit: "₱") %>
+      </td>
 
-        <!-- padding column -->
-        <td></td>
-      </tr>
-    <% end %>
-
+      <!-- padding column -->
+      <td></td>
+    </tr>
   <% end %>
 </table>
