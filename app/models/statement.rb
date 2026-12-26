@@ -7,7 +7,7 @@ class Statement < ApplicationRecord
   accepts_nested_attributes_for :transactions, allow_destroy: true, reject_if: :all_blank
 
   CHAPEL_NAME = "San Roque Chapel"
-  CHAPEL_ADDRESS = "Nangka, Mabini, Bohol"
+  CHAPEL_ADDRESS = "Nangka, Minol, Mabini, Bohol"
 
   # matches DATE::MONTHNAMES conversion
   enum :month, {
